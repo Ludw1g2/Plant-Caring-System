@@ -1035,4 +1035,25 @@
   <file>
     <name>$PROJ_DIR$\main.c</name>
   </file>
+  <file>
+    <name>$PROJ_DIR$\board.c</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\sensors.c</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\plant_logic.c</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\app_config.h</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\board.h</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\sensors.h</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\plant_logic.h</name>
+  </file>
 </project>

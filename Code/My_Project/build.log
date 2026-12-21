@@ -2,35 +2,78 @@
      IAR Command Line Build Utility V6.1.7.0
      Copyright 2002-2011 IAR Systems AB.
 
-Changed project file will force a full rebuild: C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\My_Project.ewp
 Building configuration: My_Project - Debug
 Updating build tree...
+C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\board.r51
 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\main.r51
+C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\plant_logic.r51
+C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\sensors.r51
+C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.d51
+C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.hex
 
-1  file(s) deleted.
+6  file(s) deleted.
 Updating build tree...
 
-main.c 
-icc8051.exe C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\main.c -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\ -e --no_cse --no_unroll --no_inline --no_code_motion --no_tbaa --debug --core=plain --dptr=16,1 --data_model=large --code_model=near --calling_convention=pdata_reentrant --place_constants=data --nr_virtual_regs 8 -On
-   
+board.c
+icc8051.exe C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\board.c -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\ -e --no_cse --no_unroll --no_inline --no_code_motion --no_tbaa --debug --core=plain --dptr=16,1 --data_model=large --code_model=near --calling_convention=pdata_reentrant --place_constants=data --nr_virtual_regs 8 -On
+
    IAR C/C++ Compiler V8.10.1.10194/W32 for 8051
-   Copyright 2004-2011 IAR Systems AB. 
- 
- 2 bytes of CODE memory
+   Copyright 2004-2011 IAR Systems AB.
+
+ 1 420 bytes of CODE  memory (+  8 bytes shared)
+     0 bytes of DATA  memory (+ 33 bytes shared)
+    10 bytes of XDATA memory (+  8 bytes shared)
+
+Errors: none
+Warnings: none
+
+main.c
+icc8051.exe C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\main.c -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\ -e --no_cse --no_unroll --no_inline --no_code_motion --no_tbaa --debug --core=plain --dptr=16,1 --data_model=large --code_model=near --calling_convention=pdata_reentrant --place_constants=data --nr_virtual_regs 8 -On
+
+   IAR C/C++ Compiler V8.10.1.10194/W32 for 8051
+   Copyright 2004-2011 IAR Systems AB.
+
+ 1 547 bytes of CODE  memory (+ 8 bytes shared)
+   320 bytes of XDATA memory (+ 8 bytes shared)
+
+Errors: none
+Warnings: none
+
+plant_logic.c
+icc8051.exe C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\plant_logic.c -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\ -e --no_cse --no_unroll --no_inline --no_code_motion --no_tbaa --debug --core=plain --dptr=16,1 --data_model=large --code_model=near --calling_convention=pdata_reentrant --place_constants=data --nr_virtual_regs 8 -On
+
+   IAR C/C++ Compiler V8.10.1.10194/W32 for 8051
+   Copyright 2004-2011 IAR Systems AB.
+
+ 583 bytes of CODE  memory
+ 122 bytes of XDATA memory
+
+Errors: none
+Warnings: none
+
+sensors.c
+icc8051.exe C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\sensors.c -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\ -e --no_cse --no_unroll --no_inline --no_code_motion --no_tbaa --debug --core=plain --dptr=16,1 --data_model=large --code_model=near --calling_convention=pdata_reentrant --place_constants=data --nr_virtual_regs 8 -On
+
+   IAR C/C++ Compiler V8.10.1.10194/W32 for 8051
+   Copyright 2004-2011 IAR Systems AB.
+
+ 1 572 bytes of CODE  memory (+ 8 bytes shared)
+    35 bytes of XDATA memory (+ 8 bytes shared)
 
 Errors: none
 Warnings: none
 
 Linking
-xlink.exe -IC:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\CONFIG\ -D_NR_OF_BANKS=0 -D_CODEBANK_END=0 -D_CODEBANK_START=0 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\main.r51 -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.d51 -IC:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\LIB\ -f C:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\config\devices\Texas Instruments\lnk51ew_cc2530F256.xcl -D_NR_OF_VIRTUAL_REGISTERS=8 -D?PBANK=0x93 -rt -Ointel-extended=C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.hex -s __program_start C:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\LIB\CLIB\cl-pli-nlpd-1e16x01.r51 -D_IDATA_STACK_SIZE=0x40 -D_EXTENDED_STACK_START=0x00 -D_EXTENDED_STACK_SIZE=0x00 -D_PDATA_STACK_SIZE=0x80 -D_XDATA_STACK_SIZE=0xEFF -D_XDATA_HEAP_SIZE=0xFF -D_FAR_HEAP_SIZE=0xFFF -D_HUGE_HEAP_SIZE=0xFFF -D_FAR22_HEAP_SIZE=0xFFF
+xlink.exe -IC:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\CONFIG\ -D_NR_OF_BANKS=0 -D_CODEBANK_END=0 -D_CODEBANK_START=0 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\board.r51 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\main.r51 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\plant_logic.r51 C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Obj\sensors.r51 -o C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.d51 -IC:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\LIB\ -f C:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\config\devices\Texas Instruments\lnk51ew_cc2530F256.xcl -D_NR_OF_VIRTUAL_REGISTERS=8 -D?PBANK=0x93 -rt -Ointel-extended=C:\Users\XTHBA\Desktop\IOT_Design_LWJ\Code\My_Project\Debug\Exe\My_Project.hex -s __program_start C:\Program Files (x86)\IAR Systems\Embedded Workbench 6.0 Evaluation\8051\LIB\CLIB\cl-pli-nlpd-1e16x01.r51 -D_IDATA_STACK_SIZE=0x40 -D_EXTENDED_STACK_START=0x00 -D_EXTENDED_STACK_SIZE=0x00 -D_PDATA_STACK_SIZE=0x80 -D_XDATA_STACK_SIZE=0xEFF -D_XDATA_HEAP_SIZE=0xFF -D_FAR_HEAP_SIZE=0xFFF -D_HUGE_HEAP_SIZE=0xFFF -D_FAR22_HEAP_SIZE=0xFFF
 
      IAR Universal Linker V5.0.2.5/W32
      Copyright 1987-2010 IAR Systems AB.
 
- 37 bytes of CODE  memory
-  8 bytes of DATA  memory
- 64 bytes of IDATA memory
-  8 bits  of BIT   memory
+ 5 903 bytes of CODE  memory
+    17 bytes of DATA  memory (+ 33 absolute )
+   635 bytes of XDATA memory
+    64 bytes of IDATA memory
+     8 bits  of BIT   memory
 
 Errors: none
 Warnings: none
