@@ -1,0 +1,44 @@
+/IAR
+
+
+# IAR build output in project code
+/Code/**/Debug/
+/Code/**/Release/
+/Code/**/Obj/
+/Code/**/List/
+/Code/**/Exe/
+/Code/**/*.r51
+/Code/**/*.d51
+/Code/**/*.pbd
+/Code/**/*.hex
+/Code/**/*.bin
+/Code/**/*.map
+
+# IAR local workspace and debugger state
+/Code/**/settings/
+/Code/**/*.dep
+/Code/**/*.dni
+/Code/**/*.dbgdt
+/Code/**/*.wsdt
+/Code/**/*.cspy.bat
+/Code/**/*.log
+
+# Keep the build evidence referenced by the v0.1 documents
+!/Code/My_Project/build.log
+
+# Microsoft Office lock files
+~$*
+
+# Temporary files and editor backups
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+Backup of *
+
+# Windows and macOS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
