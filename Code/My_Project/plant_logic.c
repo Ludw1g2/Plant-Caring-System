@@ -5,6 +5,14 @@
 
 #include "plant_logic.h"
 
+Condition plant_classify_window(u16 value, u16 minimum, u16 maximum)
+{
+    if (minimum == VALUE_UNSET || maximum == VALUE_UNSET || minimum > maximum) {
+        return CONDITION_UNCALIBRATED;
+    }
+    return (value < minimum || value > maximum) ? CONDITION_ALARM : CONDITION_CLEAR;
+}
+
 /* trigger 大于 recovery 时高值提醒，反之低值提醒，等于边界也算触发或恢复。
  * 两值之间返回 HOLD，未设置或两阈值相等返回 UNCALIBRATED。 */
 Condition plant_classify(u16 value, u16 trigger, u16 recovery)

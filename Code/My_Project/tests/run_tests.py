@@ -69,6 +69,7 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
                           ULTRASONIC_ECHO_PORT="PIN_UNSET", ULTRASONIC_ECHO_PIN="PIN_UNSET",
                           ULTRASONIC_TRIGGER_US="0U", ULTRASONIC_MAX_DISTANCE_MM="0U",
                           INDICATOR_PORT="PIN_UNSET", INDICATOR_PIN="PIN_UNSET")
+            values.update(WATER_INDICATOR_PORT="PIN_UNSET", WATER_INDICATOR_PIN="PIN_UNSET")
         if variant == 2:
             values.update(LIGHT_DO_PORT="0U", LIGHT_DO_PIN="0U")
         if variant == 3:

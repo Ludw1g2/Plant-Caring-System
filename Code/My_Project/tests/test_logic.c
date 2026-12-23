@@ -19,6 +19,13 @@ int main(void)
 {
     PlantFilter filter;
     u16 index;
+    assert(plant_classify_window(99, 100, 300) == CONDITION_ALARM);
+    assert(plant_classify_window(100, 100, 300) == CONDITION_CLEAR);
+    assert(plant_classify_window(200, 100, 300) == CONDITION_CLEAR);
+    assert(plant_classify_window(300, 100, 300) == CONDITION_CLEAR);
+    assert(plant_classify_window(301, 100, 300) == CONDITION_ALARM);
+    assert(plant_classify_window(200, 300, 100) == CONDITION_UNCALIBRATED);
+    assert(plant_classify_window(200, VALUE_UNSET, 300) == CONDITION_UNCALIBRATED);
 
     assert(plant_classify(1500, 1500, 1000) == CONDITION_ALARM);
     assert(plant_classify(1000, 1500, 1000) == CONDITION_CLEAR);

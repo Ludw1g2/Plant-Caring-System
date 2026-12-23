@@ -30,5 +30,7 @@ void sensors_sample(SensorReading readings[SENSOR_COUNT]);
 ReadStatus sensors_indicator_status(void);
 /* 按逻辑亮灭控制指示灯，实际有效电平由配置决定。 */
 void sensors_indicator(u8 on);
+/* 按逻辑亮灭独立控制超声波 LED2。 */
+void sensors_water_indicator(u8 on);
 
 #endif

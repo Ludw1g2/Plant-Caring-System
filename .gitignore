@@ -42,3 +42,8 @@ Backup of *
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Python local caches and driver maintenance backups
+__pycache__/
+*.pyc
+/驱动维护/

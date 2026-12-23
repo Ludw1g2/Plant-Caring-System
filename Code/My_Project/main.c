@@ -61,10 +61,12 @@ static void sample_and_report(void)
         } else {
             plant_filter_update(&filters[index], readings[index].status,
                                 readings[index].condition,
-                                (index == SENSOR_SOIL && SOIL_INPUT_MODE == INPUT_ANALOG &&
+                                ((index == SENSOR_SOIL && SOIL_INPUT_MODE == INPUT_ANALOG &&
                                  readings[index].status == READ_OK &&
                                  readings[index].condition == CONDITION_ALARM &&
-                                 readings[index].value < SOIL_WET_RECOVERY) ?
+                                 readings[index].value < SOIL_WET_RECOVERY) ||
+                                 (index == SENSOR_WATER &&
+                                  readings[index].condition == CONDITION_ALARM)) ?
                                 1U : CONFIRMATION_SAMPLES);
         }
     }
@@ -86,7 +88,13 @@ static void sample_and_report(void)
         board_uart_text("REMINDER CHECK_LIGHT_POSITION\r\n");
     }
     if (filters[SENSOR_WATER].state == STATE_ALARM) {
-        board_uart_text("REMINDER REFILL_RESERVOIR\r\n");
+        if (readings[SENSOR_WATER].value < WATER_NORMAL_MIN_MM) {
+            board_uart_text("REMINDER WATER_DISTANCE_TOO_CLOSE\r\n");
+        } else if (readings[SENSOR_WATER].value > WATER_NORMAL_MAX_MM) {
+            board_uart_text("REMINDER WATER_DISTANCE_TOO_FAR\r\n");
+        } else {
+            board_uart_text("REMINDER WATER_ALARM_RECOVERY_PENDING\r\n");
+        }
     }
     /* 发送超时标志会锁存，可配合调试器排查串口故障。 */
     board_uart_text("UART_FAULT_LATCH=");
@@ -94,23 +102,21 @@ static void sample_and_report(void)
     board_uart_text("\r\n\r\n");
 }
 
-/* 故障与报警均每 250 ms 翻转 LED1，无报警时熄灭。
- * 未配置或未标定只显示串口状态，避免误认为传感器报警。 */
+/* LED1 专用于土壤状态：土壤报警或故障每 250 ms 翻转，其余熄灭。
+ * 光敏、超声波及串口故障仍在串口输出，不影响土壤指示灯。 */
 static void update_indicator(u32 now)
 {
-    u8 index;
-    u8 alarm;
-    u8 fault;
-    alarm = 0;
-    fault = board_uart_fault;
-    for (index = 0; index < SENSOR_COUNT; ++index) {
-        alarm |= filters[index].state == STATE_ALARM;
-        fault |= filters[index].state == STATE_FAULT;
-    }
-    if (fault || alarm) {
+    if (filters[SENSOR_SOIL].state == STATE_ALARM ||
+        filters[SENSOR_SOIL].state == STATE_FAULT) {
         sensors_indicator((u8)((now / 250UL) & 1UL));
     } else {
         sensors_indicator(0);
+    }
+    if (filters[SENSOR_WATER].state == STATE_ALARM ||
+        filters[SENSOR_WATER].state == STATE_FAULT) {
+        sensors_water_indicator((u8)((now / 250UL) & 1UL));
+    } else {
+        sensors_water_indicator(0);
     }
 }
 

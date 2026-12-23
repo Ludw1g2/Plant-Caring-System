@@ -53,6 +53,7 @@ static const InputConfig light_input = {
 /* 各通道保存自己的初始化结果，失败通道不会继续访问配置引脚。 */
 static ReadStatus setup_status[SENSOR_COUNT];
 static ReadStatus indicator_status;
+static ReadStatus water_indicator_status;
 /* 三个端口各用一个字节记录占用，第 n 位为 1 表示该引脚已预留。 */
 static u8 occupied_pins[3];
 
@@ -154,6 +155,15 @@ void sensors_init(void)
         } else {
             board_gpio_output(INDICATOR_PORT, INDICATOR_PIN,
                               (u8)!INDICATOR_ACTIVE_LEVEL);
+        }
+    }
+    water_indicator_status = reserve_pin(WATER_INDICATOR_PORT, WATER_INDICATOR_PIN);
+    if (water_indicator_status == READ_OK) {
+        if (WATER_INDICATOR_ACTIVE_LEVEL > 1) {
+            water_indicator_status = READ_CONFIG_ERROR;
+        } else {
+            board_gpio_output(WATER_INDICATOR_PORT, WATER_INDICATOR_PIN,
+                              (u8)!WATER_INDICATOR_ACTIVE_LEVEL);
         }
     }
 }
@@ -268,14 +278,14 @@ void sensors_sample(SensorReading readings[SENSOR_COUNT])
         return;
     }
     water->status = ultrasonic_read(&ultrasonic_config, &water->value);
-    if (water->status == READ_OK && WATER_LOW_TRIGGER_MM != VALUE_UNSET &&
-        WATER_OK_RECOVERY_MM != VALUE_UNSET &&
-        WATER_LOW_TRIGGER_MM > WATER_OK_RECOVERY_MM &&
-        WATER_OK_RECOVERY_MM >= ULTRASONIC_MIN_DISTANCE_MM &&
-        WATER_LOW_TRIGGER_MM <= ULTRASONIC_MAX_DISTANCE_MM) {
-        water->condition = plant_classify(water->value,
-                                          WATER_LOW_TRIGGER_MM,
-                                          WATER_OK_RECOVERY_MM);
+    if (water->status == READ_OK) {
+        if (WATER_NORMAL_MIN_MM < ULTRASONIC_MIN_DISTANCE_MM ||
+            WATER_NORMAL_MAX_MM > ULTRASONIC_MAX_DISTANCE_MM) {
+            water->status = READ_CONFIG_ERROR;
+        } else {
+            water->condition = plant_classify_window(water->value,
+                                  WATER_NORMAL_MIN_MM, WATER_NORMAL_MAX_MM);
+        }
     }
 }
 
@@ -291,5 +301,15 @@ void sensors_indicator(u8 on)
     if (indicator_status == READ_OK) {
         board_gpio_write(INDICATOR_PORT, INDICATOR_PIN,
                          on ? INDICATOR_ACTIVE_LEVEL : (u8)!INDICATOR_ACTIVE_LEVEL);
+    }
+}
+
+/* LED2 独立控制，初始化时已检查引脚冲突。 */
+void sensors_water_indicator(u8 on)
+{
+    if (water_indicator_status == READ_OK) {
+        board_gpio_write(WATER_INDICATOR_PORT, WATER_INDICATOR_PIN,
+                         on ? WATER_INDICATOR_ACTIVE_LEVEL :
+                              (u8)!WATER_INDICATOR_ACTIVE_LEVEL);
     }
 }

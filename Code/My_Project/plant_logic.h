@@ -70,6 +70,8 @@ typedef struct {
 
 /* 判断一次读数，不保存历史也不访问硬件。 */
 Condition plant_classify(u16 value, u16 trigger, u16 recovery);
+/* 闭区间内正常，区间外报警。非法或未标定边界不参与判断。 */
+Condition plant_classify_window(u16 value, u16 minimum, u16 maximum);
 /* 复位一个通道的状态和计数。 */
 void plant_filter_reset(PlantFilter *filter);
 /* 根据单次结果更新历史，confirmation_samples 指定连续确认次数。 */

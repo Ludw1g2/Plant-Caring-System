@@ -43,8 +43,8 @@
 #define SOIL_DO_DRY_LEVEL PIN_UNSET
 /* AO 干燥触发阈值，使用实测 ADC 原始码，范围 0..2047。 */
 #define SOIL_DRY_TRIGGER 1800U
-/* 土壤双边判断下界：低于 500 过湿，500 至低于干燥上界为正常。 */
-#define SOIL_WET_RECOVERY 500U
+/* 土壤双边判断下界：低于 400 过湿，400 至低于干燥上界为正常。 */
+#define SOIL_WET_RECOVERY 400U
 /* AO 有效范围需覆盖实测正常条件；未标定时禁止养护判断。
  * 只检查范围不能证明模块在线，悬空值仍可能落入范围。 */
 #define SOIL_AO_VALID_MIN 0U
@@ -87,6 +87,9 @@
 #define WATER_LOW_TRIGGER_MM VALUE_UNSET
 /* 补水恢复距离 mm，须小于缺水阈值，且两个阈值都在有效量程内。 */
 #define WATER_OK_RECOVERY_MM VALUE_UNSET
+/* 用户指定的正常测距窗口，包含两个端点；不是模块硬件量程。 */
+#define WATER_NORMAL_MIN_MM 100U
+#define WATER_NORMAL_MAX_MM 300U
 
 /* 可选指示灯：端口、位号和有效电平均需确认。 */
 /* 可选状态指示灯端口号，未确认时不驱动。 */
@@ -94,6 +97,10 @@
 /* 可选指示灯位号，避开所有已占用引脚。 */
 #define INDICATOR_PIN 0U
 /* 指示灯点亮时的实际电平 0 或 1，由电路决定。 */
-#define INDICATOR_ACTIVE_LEVEL 0U
+#define INDICATOR_ACTIVE_LEVEL 1U
+/* LED2 对应配套底板 P1.1，沿用当前用户指定的高电平点亮方式。 */
+#define WATER_INDICATOR_PORT 1U
+#define WATER_INDICATOR_PIN 1U
+#define WATER_INDICATOR_ACTIVE_LEVEL 1U
 
 #endif

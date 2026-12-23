@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>青芽 · 盆栽养护观察站</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23345d41'/%3E%3Cpath d='M24 8C10 6 6 12 10 22c10 3 15-3 14-14ZM7 26 21 12' fill='none' stroke='%23fff9dd' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C8 2 2 8 6 16c8 4 14-2 14-12ZM4 21 16 9"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-13Z"/><path d="M9 15q0 3 3 3"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9q3-4 6 0t6 0 6 0M2 15q3-4 6 0t6 0 6 0M5 3h12M5 21h12"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 2v6m8-6v6M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-5 4 3 6-8"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+</defs></svg>
+<aside class="rail">
+  <a class="brand" href="#" aria-label="青芽首页"><svg><use href="#i-leaf"/></svg></a>
+  <div class="rail-line"></div>
+  <a class="rail-button active" href="#garden" title="实时花园"><svg><use href="#i-leaf"/></svg></a>
+  <a class="rail-button" href="#trends" title="数据趋势"><svg><use href="#i-chart"/></svg></a>
+  <a class="rail-button" href="#device" title="设备连接"><svg><use href="#i-plug"/></svg></a>
+  <span class="rail-caption">GROW<br>WITH<br>CARE.</span>
+  <div class="rail-bottom">01</div>
+</aside>
+<main>
+  <header class="topbar">
+    <div class="wordmark">青芽<span>盆栽养护观察站</span></div>
+    <nav><a class="selected" href="#garden">实时花园</a><a href="#trends">数据趋势</a><a href="#device">设备连接</a></nav>
+    <div class="top-right"><span id="mode-badge" class="badge offline"><i></i>尚未连接</span><button class="icon-button" id="fullscreen" title="切换全屏" aria-label="切换全屏">⛶</button></div>
+  </header>
+  <section class="page-heading" id="garden">
+    <div><div class="eyebrow"><span class="tiny-leaf">✳</span> LITTLE GARDEN, LIVE STORIES</div><h1>每一片绿意，都有回应<span>。</span></h1><p>看见土壤的干湿，感受光的变化，让日常养护更有把握。</p></div>
+    <div class="date-box"><span id="date"></span><strong id="clock">--:--:--</strong><small>物联网综合设计实训 · 第一组</small></div>
+  </section>
+  <section class="connection-strip" id="device">
+    <div class="connection-label"><span class="connect-symbol"><svg><use href="#i-plug"/></svg></span><div><strong>把小花园接入现实</strong><small id="connect-description">选择开发板串口，开始实时观察</small></div></div>
+    <div class="connection-controls"><label class="sr-only" for="ports">串口</label><select id="ports"><option value="">正在寻找串口…</option></select><button class="refresh" id="refresh" title="刷新串口" aria-label="刷新串口">↻</button><span class="baud">115200 · 8N1</span><button class="button primary" id="connect">连接串口 <span>↗</span></button><button class="button secondary" id="demo">体验演示</button></div>
+  </section>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <section class="main-grid">
+    <article class="garden-card">
+      <div class="card-top"><span class="section-label"><i class="green-dot"></i> MY LITTLE GARDEN</span><span id="garden-status" class="garden-status">等待数据</span></div>
+      <div class="garden-intro"><h2>今天，也在好好生长</h2><p id="garden-message">连接设备，看看这盆植物的实时状态。</p></div>
+      <div class="garden-scene" id="garden-scene">
+      <svg class="garden-art" viewBox="0 0 660 390" role="img" aria-label="盆栽和储水容器的动态示意图">
+        <defs>
+          <linearGradient id="pot" x2="1" y2="1"><stop stop-color="#ed9a6b"/><stop offset="1" stop-color="#ce6f49"/></linearGradient>
+          <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#8ebc59"/><stop offset="1" stop-color="#387b4b"/></linearGradient>
+          <linearGradient id="water" x2="0" y2="1"><stop stop-color="#a7d9df"/><stop offset="1" stop-color="#6cb5c7"/></linearGradient>
+          <clipPath id="tank-clip"><rect x="470" y="183" width="120" height="151" rx="14"/></clipPath>
+        </defs>
+        <circle cx="302" cy="170" r="135" fill="#e9ecd8"/>
+        <g class="scene-sun" id="scene-sun"><circle cx="517" cy="77" r="32" fill="#f2c557"/><g stroke="#e8b948" stroke-width="3" stroke-linecap="round"><path d="M517 30v-8m0 110v-8m-47-47h-8m110 0h-8m-80-33-6-6m72 72-6-6m0-60 6-6m-72 72 6-6"/></g></g>
+        <path d="M64 289q32-48 89-19M568 276q24-29 59-13" fill="none" stroke="#d2dac4" stroke-width="2"/>
+        <g fill="#b9cca2"><circle cx="93" cy="258" r="4"/><circle cx="603" cy="250" r="4"/><path d="m428 78 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g>
+        <ellipse cx="303" cy="350" rx="143" ry="15" fill="#d9d6bf" opacity=".6"/><ellipse cx="532" cy="349" rx="78" ry="10" fill="#d9d6bf" opacity=".5"/>
+        <g class="plant-foliage">
+          <g stroke="#487a45" stroke-width="6" fill="none" stroke-linecap="round"><path d="M303 257q-20-92 14-175M307 239q37-83 83-112M291 246q-35-83-82-116M307 246q8-63-1-99M300 252q-4-51-56-65"/></g>
+          <path d="M314 113C263 107 254 51 278 33c49 7 65 43 36 80Z" fill="url(#leaf)"/>
+          <path d="M305 163C255 167 217 123 229 96c49-4 82 25 76 67Z" fill="#75a74f"/>
+          <path d="M335 172C328 119 368 81 405 87c10 44-18 77-70 85Z" fill="url(#leaf)"/>
+          <path d="M373 150C377 106 418 94 443 110c-3 37-32 54-70 40Z" fill="#93b95f"/>
+          <path d="M263 182C211 199 176 176 169 145c39-28 82-11 94 37Z" fill="url(#leaf)"/>
+          <path d="M292 215C248 231 218 210 215 188c33-23 67-13 77 27Z" fill="#528c48"/>
+          <path d="M315 223C315 177 353 158 378 170c-1 38-25 59-63 53Z" fill="#6b9c4f"/>
+          <g stroke="#b0cd7c" stroke-width="2" fill="none"><path d="M313 109 279 43M300 157l-61-53M341 164l54-66M259 179l-77-28M320 217l49-39"/></g>
+        </g>
+        <ellipse cx="301" cy="258" rx="82" ry="17" fill="#684e38"/>
+        <path d="M221 257h161l-21 78q-4 16-25 17h-72q-19-1-23-17Z" fill="url(#pot)"/>
+        <path d="M240 272h14l17 66h-10Z" fill="#f5b38c" opacity=".6"/>
+        <rect x="211" y="249" width="180" height="24" rx="9" fill="#e5a078"/>
+        <path d="M303 295q-11-15-21-2c-8 14 12 25 21 31 9-6 29-17 21-31q-10-13-21 2Z" fill="#f9dec6"/>
+        <g id="soil-probe"><path d="m348 264 8 33m0-35 9 34" stroke="#bec4b4" stroke-width="4"/><rect x="336" y="232" width="29" height="34" rx="4" fill="#48796b"/><circle cx="351" cy="242" r="3" fill="#d7e8a0"/></g>
+        <path d="M349 234V219q0-12 18-12h51q15 0 15 16v80q0 13 15 13h22" stroke="#9aab9d" stroke-width="3" fill="none" stroke-dasharray="5 6"/>
+        <rect x="465" y="176" width="130" height="163" rx="18" fill="#f7ffff" fill-opacity=".58" stroke="#b5c9c5" stroke-width="2"/>
+        <g clip-path="url(#tank-clip)" id="scene-water"><rect id="scene-water-body" x="470" y="246" width="120" height="92" fill="url(#water)"/><path id="scene-water-surface" class="water-ripple" d="M450 247q20-9 40 0t40 0 40 0 40 0v10H450Z" fill="#b9e7e7"/><circle class="bubble bubble-one" cx="497" cy="303" r="5" fill="#e4fafa"/><circle class="bubble bubble-two" cx="565" cy="284" r="3" fill="#e4fafa"/></g>
+        <path d="M476 319h11m-11-24h11m-11-24h11m-11-24h11m-11-24h11" stroke="#5e94a2" stroke-width="2"/>
+        <rect x="459" y="166" width="142" height="20" rx="8" fill="#657a6d"/>
+        <g fill="#b4c1ba" stroke="#7b8e82"><rect x="508" y="184" width="18" height="13" rx="3"/><rect x="537" y="184" width="18" height="13" rx="3"/></g>
+        <path class="echo-pulse" d="M517 204v26m28-26v26" stroke="#7eae85" stroke-width="2" stroke-dasharray="4 4"/>
+        <text id="scene-distance" x="530" y="155" text-anchor="middle" fill="#638894" font-size="13">等待距离数据</text>
+        <text x="530" y="364" text-anchor="middle" fill="#748277" font-size="10">距离变化示意 · 非剩余水量</text>
+        <g transform="translate(116 308)"><path d="M0 31Q-14-3-4-17Q16-9 4 15Q10-14 27-13Q36 6 10 22" fill="#a6bb7d"/><path d="M5 35V5" stroke="#6d9460" stroke-width="3"/></g>
+        <g class="sparkles" fill="#c3a75b"><path d="m181 68 2-6 2 6 6 2-6 2-2 6-2-6-6-2Z"/><circle cx="418" cy="226" r="3"/></g>
+      </svg>
+      <div class="floating-note"><span id="hero-led" class="led-dot"></span><span id="hero-note">等待开发板数据</span></div>
+      </div>
+      <div class="garden-bottom"><span><i></i> CC2530 · 本地采集</span><span>三类感知，一起照看</span></div>
+    </article>
+    <div class="sensor-stack">
+      <article class="sensor-card soil-card" id="soil-card">
+        <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-leaf"/></svg></span><div><h3>土壤干湿</h3><span>TR01 · AO / P0.0</span></div></div><span class="state-pill" id="soil-state">等待数据</span></div>
+        <div class="sensor-reading"><strong id="soil-value">—</strong><span>ADC 原始码</span><span class="led-label"><i id="led1" class="led-dot"></i>LED 1</span></div>
+        <div class="range-meter"><div class="range-segments"><i></i><i></i><i></i><i></i></div><span id="soil-marker" class="meter-marker"></span></div>
+        <div class="range-labels"><span>过湿 &lt;400</span><span>正常 400–1799</span><span>偏干 ≥1800</span></div>
+        <p class="sensor-description" id="soil-description">等待采集 · 原始码不等于含水率</p>
+      </article>
+      <article class="sensor-card light-card" id="light-card">
+        <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-sun"/></svg></span><div><h3>环境光照</h3><span>GM01 · AO / P0.4</span></div></div><span class="state-pill" id="light-state">等待数据</span></div>
+        <div class="sensor-reading"><strong id="light-value">—</strong><span>ADC 原始码</span><span class="light-orbit">☀</span></div>
+        <div class="light-track"><span id="light-fill"></span></div>
+        <div class="light-labels"><span>观察遮挡与照亮时的读数变化</span><span>0–2047</span></div>
+        <p class="sensor-description" id="light-description">尚未标定明暗方向 · 不换算照度</p>
+      </article>
+      <article class="sensor-card water-card" id="water-card">
+        <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-wave"/></svg></span><div><h3>水面距离</h3><span>HC-SR04 · Trig P1.2 / Echo P1.3</span></div></div><span class="state-pill" id="water-state">等待数据</span></div>
+        <div class="sensor-reading"><strong id="water-value">—</strong><span>mm</span><span class="led-label"><i id="led2" class="led-dot"></i>LED 2</span></div>
+        <div class="distance-track"><div class="normal-zone"></div><span id="water-marker" class="meter-marker"></span><span class="distance-bound left">100</span><span class="distance-bound right">300</span></div>
+        <p class="sensor-description" id="water-description">正常窗口 100–300mm · 测量探头到目标的距离</p>
+      </article>
+    </div>
+  </section>
+  <section class="demo-controls" id="demo-controls" hidden><strong>演示场景</strong><span>模拟数据，不代表开发板实测</span><button data-scenario="normal" class="chosen">正常养护</button><button data-scenario="wet">土壤过湿</button><button data-scenario="dry">土壤偏干</button><button data-scenario="water">距离越界</button><button data-scenario="fault">测距故障</button></section>
+  <section class="lower-grid" id="trends">
+    <article class="trend-card">
+      <div class="panel-heading"><div><div class="eyebrow">A LITTLE CHANGE, EVERY MOMENT</div><h2>生长的每一刻，都看得见</h2></div><button class="text-button" id="export"><svg><use href="#i-download"/></svg>导出 CSV</button></div>
+      <div class="chart-tabs" role="tablist" aria-label="趋势通道"><button class="active" data-chart="soil" role="tab" aria-selected="true">土壤干湿</button><button data-chart="light" role="tab" aria-selected="false">环境光照</button><button data-chart="water" role="tab" aria-selected="false">水面距离</button><span>最近 120 次采样</span></div>
+      <div class="chart-wrapper"><canvas id="chart" aria-label="实时传感器趋势图"></canvas><div class="chart-empty" id="chart-empty">连接串口后，这里会慢慢长出数据曲线</div></div>
+      <div class="chart-bottom"><span id="chart-unit">土壤 ADC 原始码</span><span>断线与无效读数保留空缺</span></div>
+    </article>
+    <article class="events-card"><div class="panel-heading"><div><div class="eyebrow">GARDEN NOTES</div><h2>小花园动态</h2></div><span id="event-count" class="count-bubble">0</span></div><div id="events" class="event-list"><div class="empty-events"><span>✧</span><p>花园的故事，从连接开始</p><small>状态变化会记录在这里</small></div></div></article>
+  </section>
+  <section class="terminal-card"><button class="terminal-heading" id="terminal-toggle" aria-expanded="false"><span><i></i>原始串口数据 <small>遇到问题时，对照开发板输出</small></span><span id="terminal-arrow">＋</span></button><div id="terminal-body" hidden><pre id="terminal">等待数据…</pre></div></section>
+  <footer><span><svg><use href="#i-leaf"/></svg>青芽 · 用数据照看每一片绿意</span><span id="data-health">尚未开始采集</span><span>CC2530 / 第一组</span></footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body></html>
