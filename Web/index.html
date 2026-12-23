@@ -47,6 +47,13 @@
       <div class="garden-intro"><h2>今天，也在好好生长</h2><p id="garden-message">连接设备，看看这盆植物的实时状态。</p></div>
       <div class="garden-scene" id="garden-scene">
       <div id="garden-3d" class="garden-3d" role="img" aria-label="可伸缩遮阳布、盆栽和水箱的实时三维动画"></div>
+      <div class="watering-panel" id="watering-panel" aria-label="土壤状态与浇水建议">
+        <div class="watering-heading"><svg><use href="#i-drop"/></svg><span>现在需要浇水吗？</span></div>
+        <div class="watering-result"><span class="watering-status-icon" id="watering-icon">—</span><strong id="watering-title">等待土壤数据</strong></div>
+        <p id="watering-reason">连接设备后，根据土壤状态给出建议。</p>
+        <div class="watering-foot"><span id="watering-raw">土壤原始码 —</span><span>养护建议</span></div>
+        <small>仅显示建议 · 未控制水泵</small>
+      </div>
       <div class="scene-alarm-panel" aria-label="报警灯状态示意">
         <div class="alarm-panel-title"><span class="alarm-title-mark"></span>报警指示灯<small>状态示意</small></div>
         <div class="alarm-lights">

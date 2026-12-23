@@ -98,6 +98,35 @@ function updateCard(key) {
     $('water-description').textContent=text;
   }
 }
+function updateWateringAdvice() {
+  const soil=state.channels.soil, water=state.channels.water;
+  let title='等待土壤数据', reason='连接设备后，根据土壤状态给出建议。', tone='idle', icon='—';
+  if(stale(soil)){
+    if(soil){title='数据已失效';reason='等待新采样，暂不判断是否需要浇水。';}
+  } else if(soil.read!=='OK'||soil.state==='FAULT'||soil.value===null||soil.value>1900){
+    title='暂停浇水判断';reason='土壤采集异常，请先检查探头和接线。';tone='fault';icon='!';
+  } else if(soil.value<400){
+    title='过湿 · 停止浇水';reason='土壤读数低于 400，检查排水与积水情况。';tone='wet';icon='×';
+  } else if(soil.state==='UNCALIBRATED'||soil.state==='NOT_CONFIGURED'){
+    title='参数尚未就绪';reason='完成配置和标定后，再依据读数进行养护。';
+  } else if(soil.value>=1800){
+    if(soil.state!=='ALARM'){
+      title='偏干 · 正在确认';reason='等待开发板完成连续采样确认。';tone='pending';icon='…';
+    } else if(stale(water)||water.read!=='OK'||water.state!=='NORMAL'){
+      title='偏干 · 先检查储水';reason='土壤需要关注，储水距离尚未确认正常。';tone='dry';icon='!';
+    } else {
+      title='偏干 · 建议浇水';reason='检查盆土，酌情少量补水后观察恢复。';tone='dry';icon='＋';
+    }
+  } else if(soil.state==='NORMAL'){
+    title='正常 · 无需浇水';reason='当前读数在正常范围，继续观察即可。';tone='normal';icon='✓';
+  } else {
+    title='暂缓浇水 · 确认中';reason='读数已进入正常范围，等待连续确认。';tone='pending';icon='…';
+  }
+  $('watering-panel').className='watering-panel '+tone;
+  $('watering-title').textContent=title;$('watering-reason').textContent=reason;
+  $('watering-icon').textContent=icon;
+  $('watering-raw').textContent='土壤原始码 '+(!stale(soil)&&soil.read==='OK'&&soil.value!==null?soil.value:'—');
+}
 function render() {
   window.dispatchEvent(new CustomEvent('garden-data',{detail:{...state,receivedAt:performance.now()}}));
   const mode=state.mode, live=isLive();
@@ -128,6 +157,7 @@ function render() {
   $('notice').hidden=!state.error && state.uart_fault!==1;
   $('notice').textContent=state.error || (state.uart_fault===1?'开发板报告串口发送超时记录，请检查串口状态。':'');
   ['soil','light','water'].forEach(updateCard);
+  updateWateringAdvice();
   // Mirrors firmware state; does not measure the physical LED voltage.
   for(const key of ['soil','water']) {
     const reading=state.channels[key], unavailable=stale(reading);
