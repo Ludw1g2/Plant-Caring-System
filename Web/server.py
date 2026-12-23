@@ -149,6 +149,10 @@ class Bridge:
                 distance = 340 + index % 15
             elif scenario == "fault":
                 distance = None
+            elif scenario == "sunny":
+                light = 130 + index % 20
+            elif scenario == "dark":
+                light = 1650 + index % 25
             state = "ALARM" if soil < 400 or soil >= 1800 else "NORMAL"
             self.ingest(f"SOIL_RAW value={soil} read=OK state={state} ao_guard=RANGE_CHECK_ONLY")
             self.ingest(f"LIGHT_RAW value={light} read=OK state=MONITOR_OFF ao_guard=UNCALIBRATED")
@@ -197,7 +201,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self.json_response([{"device": p.device, "description": p.description}
                                        for p in ports])
         files = {"/": "index.html", "/index.html": "index.html",
-                 "/style.css": "style.css", "/app.js": "app.js"}
+                 "/style.css": "style.css", "/app.js": "app.js",
+                 "/garden3d.js": "garden3d.js",
+                 "/shade-logic.js": "shade-logic.js",
+                 "/vendor/three.module.js": "vendor/three.module.js",
+                 "/vendor/three.core.js": "vendor/three.core.js"}
         if path not in files:
             return self.send_error(404)
         file = ROOT / files[path]
@@ -231,7 +239,7 @@ class Handler(SimpleHTTPRequestHandler):
                     bridge.demo()
                 elif self.path == "/api/scenario":
                     scenario = data.get("scenario")
-                    if bridge.mode != "demo" or scenario not in ("normal", "wet", "dry", "water", "fault"):
+                    if bridge.mode != "demo" or scenario not in ("normal", "wet", "dry", "water", "fault", "sunny", "dark"):
                         raise ValueError("请先进入演示模式")
                     with bridge.lock:
                         bridge.scenario = scenario

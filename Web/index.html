@@ -46,6 +46,20 @@
       <div class="card-top"><span class="section-label"><i class="green-dot"></i> MY LITTLE GARDEN</span><span id="garden-status" class="garden-status">等待数据</span></div>
       <div class="garden-intro"><h2>今天，也在好好生长</h2><p id="garden-message">连接设备，看看这盆植物的实时状态。</p></div>
       <div class="garden-scene" id="garden-scene">
+      <div id="garden-3d" class="garden-3d" role="img" aria-label="可伸缩遮阳布、盆栽和水箱的实时三维动画"></div>
+      <div class="scene-alarm-panel" aria-label="报警灯状态示意">
+        <div class="alarm-panel-title"><span class="alarm-title-mark"></span>报警指示灯<small>状态示意</small></div>
+        <div class="alarm-lights">
+          <div class="alarm-unit" id="scene-alarm-soil">
+            <div class="alarm-beacon" aria-hidden="true"><span class="beacon-halo"></span><span class="beacon-dome"><i></i><b></b></span><span class="beacon-base"></span></div>
+            <strong>LED 1 · 土壤</strong><span class="alarm-caption" id="scene-alarm-soil-text">无数据</span>
+          </div>
+          <div class="alarm-unit" id="scene-alarm-water">
+            <div class="alarm-beacon" aria-hidden="true"><span class="beacon-halo"></span><span class="beacon-dome"><i></i><b></b></span><span class="beacon-base"></span></div>
+            <strong>LED 2 · 距离</strong><span class="alarm-caption" id="scene-alarm-water-text">无数据</span>
+          </div>
+        </div>
+      </div>
       <svg class="garden-art" viewBox="0 0 660 390" role="img" aria-label="盆栽和储水容器的动态示意图">
         <defs>
           <linearGradient id="pot" x2="1" y2="1"><stop stop-color="#ed9a6b"/><stop offset="1" stop-color="#ce6f49"/></linearGradient>
@@ -89,6 +103,12 @@
       </svg>
       <div class="floating-note"><span id="hero-led" class="led-dot"></span><span id="hero-note">等待开发板数据</span></div>
       </div>
+      <div class="shade-panel">
+        <div class="shade-head"><span><i id="shade-indicator"></i>光敏联动遮光装置</span><strong id="shade-status">等待有效光照数据</strong></div>
+        <div class="shade-progress"><span id="shade-progress"></span></div>
+        <div class="shade-meta"><span>亮 &lt;200 展开 · 暗 &gt;1500 收回</span><span id="shade-position">展开 0%</span></div>
+        <p id="shade-detail">连续 3 次确认，中间范围保持位置。网页机构演示，未连接真实电机。</p>
+      </div>
       <div class="garden-bottom"><span><i></i> CC2530 · 本地采集</span><span>三类感知，一起照看</span></div>
     </article>
     <div class="sensor-stack">
@@ -104,7 +124,7 @@
         <div class="sensor-reading"><strong id="light-value">—</strong><span>ADC 原始码</span><span class="light-orbit">☀</span></div>
         <div class="light-track"><span id="light-fill"></span></div>
         <div class="light-labels"><span>观察遮挡与照亮时的读数变化</span><span>0–2047</span></div>
-        <p class="sensor-description" id="light-description">尚未标定明暗方向 · 不换算照度</p>
+        <p class="sensor-description" id="light-description">原始码 &lt;200 为亮，&gt;1500 为暗 · 不换算照度</p>
       </article>
       <article class="sensor-card water-card" id="water-card">
         <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-wave"/></svg></span><div><h3>水面距离</h3><span>HC-SR04 · Trig P1.2 / Echo P1.3</span></div></div><span class="state-pill" id="water-state">等待数据</span></div>
@@ -114,7 +134,7 @@
       </article>
     </div>
   </section>
-  <section class="demo-controls" id="demo-controls" hidden><strong>演示场景</strong><span>模拟数据，不代表开发板实测</span><button data-scenario="normal" class="chosen">正常养护</button><button data-scenario="wet">土壤过湿</button><button data-scenario="dry">土壤偏干</button><button data-scenario="water">距离越界</button><button data-scenario="fault">测距故障</button></section>
+  <section class="demo-controls" id="demo-controls" hidden><strong>演示场景</strong><span>模拟数据，不代表开发板实测</span><button data-scenario="normal" class="chosen">正常养护</button><button data-scenario="sunny">亮光展开</button><button data-scenario="dark">暗光收回</button><button data-scenario="wet">土壤过湿</button><button data-scenario="dry">土壤偏干</button><button data-scenario="water">距离越界</button><button data-scenario="fault">测距故障</button></section>
   <section class="lower-grid" id="trends">
     <article class="trend-card">
       <div class="panel-heading"><div><div class="eyebrow">A LITTLE CHANGE, EVERY MOMENT</div><h2>生长的每一刻，都看得见</h2></div><button class="text-button" id="export"><svg><use href="#i-download"/></svg>导出 CSV</button></div>
@@ -129,4 +149,5 @@
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="/app.js"></script>
+<script type="module" src="/garden3d.js"></script>
 </body></html>

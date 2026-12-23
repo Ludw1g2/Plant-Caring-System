@@ -83,7 +83,8 @@ function updateCard(key) {
     $('soil-description').textContent=text;
   } else if(key==='light'){
     $('light-fill').style.width=valid&&!old?Math.min(100,p.value/2047*100)+'%':'0%';
-    $('light-description').textContent=old?'尚未标定明暗方向 · 不换算照度':!valid?(readNames[p.read]||p.read):'只展示原始变化 · 未标定照度和明暗阈值';
+    $('light-description').textContent=old?'原始码 <200 为亮，>1500 为暗 · 不换算照度':!valid?(readNames[p.read]||p.read):
+      p.value<200?'亮光 · 网页遮光装置连续确认后展开':p.value>1500?'暗光 · 网页遮光装置连续确认后收回':'200～1500 · 网页遮光装置保持原位置';
   } else {
     const marker=$('water-marker');marker.style.display=valid&&!old?'block':'none';marker.style.left=Math.min(100,(p?.value||0)/600*100)+'%';
     $('led2').classList.toggle('blink',!old&&['ALARM','FAULT'].includes(p?.state));
@@ -98,6 +99,7 @@ function updateCard(key) {
   }
 }
 function render() {
+  window.dispatchEvent(new CustomEvent('garden-data',{detail:{...state,receivedAt:performance.now()}}));
   const mode=state.mode, live=isLive();
   $('mode-badge').className='badge '+(mode==='demo'?'demo':mode==='serial'?'':'offline');
   $('mode-badge').replaceChildren();
@@ -126,6 +128,23 @@ function render() {
   $('notice').hidden=!state.error && state.uart_fault!==1;
   $('notice').textContent=state.error || (state.uart_fault===1?'开发板报告串口发送超时记录，请检查串口状态。':'');
   ['soil','light','water'].forEach(updateCard);
+  // Mirrors firmware state; does not measure the physical LED voltage.
+  for(const key of ['soil','water']) {
+    const reading=state.channels[key], unavailable=stale(reading);
+    const alarm=!unavailable&&['ALARM','FAULT'].includes(reading.state);
+    const panel=$('scene-alarm-'+key);
+    panel.classList.toggle('is-alarming',alarm);
+    panel.classList.toggle('is-unavailable',unavailable);
+    panel.classList.toggle('is-fault',!unavailable&&reading.state==='FAULT');
+    let label=unavailable?'无数据':reading.state==='NORMAL'?'正常 · 熄灭':
+      reading.state==='FAULT'?'采集故障':reading.state==='ALARM'?'报警 · 闪烁':'等待确认';
+    if(!unavailable&&reading.state==='ALARM'&&reading.read==='OK') {
+      if(key==='soil')label=reading.value<400?'过湿报警':reading.value>=1800?'偏干报警':'恢复确认中';
+      else label=reading.value<100?'距离过近':reading.value>300?'距离过远':'恢复确认中';
+    }
+    $('scene-alarm-'+key+'-text').textContent=label;
+    panel.setAttribute('aria-label',(key==='soil'?'土壤 LED1，':'距离 LED2，')+label);
+  }
   $('event-count').textContent=state.events.length;
   if(state.events.length){
     const items=state.events.map(event=>{
