@@ -30,6 +30,19 @@ static void print_reading(const char *name, u8 index)
     board_uart_text(plant_read_status_name(readings[index].status));
     board_uart_text(" state=");
     board_uart_text(plant_state_name(filters[index].state));
+    /* 采集成功与模块在线是不同概念。明确提示 AO 仅有范围检查能力。 */
+    if ((index == SENSOR_SOIL && SOIL_INPUT_MODE == INPUT_ANALOG) ||
+        (index == SENSOR_LIGHT && LIGHT_INPUT_MODE == INPUT_ANALOG)) {
+        board_uart_text(" ao_guard=");
+        if ((index == SENSOR_SOIL &&
+             (SOIL_AO_VALID_MIN == VALUE_UNSET || SOIL_AO_VALID_MAX == VALUE_UNSET)) ||
+            (index == SENSOR_LIGHT &&
+             (LIGHT_AO_VALID_MIN == VALUE_UNSET || LIGHT_AO_VALID_MAX == VALUE_UNSET))) {
+            board_uart_text("UNCALIBRATED");
+        } else {
+            board_uart_text("RANGE_CHECK_ONLY");
+        }
+    }
     board_uart_text("\r\n");
 }
 
@@ -41,19 +54,33 @@ static void sample_and_report(void)
     for (index = 0; index < SENSOR_COUNT; ++index) {
         /* 关闭光照提醒时仍读取并显示原始结果，但最终状态设为 MONITOR_OFF。
          * 土壤和储水通道一直参与判断。 */
-        if (index == SENSOR_LIGHT && !light_monitor_enabled) {
+        if (index == SENSOR_LIGHT && !light_monitor_enabled &&
+            readings[index].status == READ_OK) {
             plant_filter_reset(&filters[index]);
             filters[index].state = STATE_MONITOR_OFF;
         } else {
             plant_filter_update(&filters[index], readings[index].status,
-                                readings[index].condition, CONFIRMATION_SAMPLES);
+                                readings[index].condition,
+                                (index == SENSOR_SOIL && SOIL_INPUT_MODE == INPUT_ANALOG &&
+                                 readings[index].status == READ_OK &&
+                                 readings[index].condition == CONDITION_ALARM &&
+                                 readings[index].value < SOIL_WET_RECOVERY) ?
+                                1U : CONFIRMATION_SAMPLES);
         }
     }
     print_reading("SOIL_RAW", SENSOR_SOIL);
     print_reading("LIGHT_RAW", SENSOR_LIGHT);
     print_reading("WATER_DISTANCE_MM", SENSOR_WATER);
     if (filters[SENSOR_SOIL].state == STATE_ALARM) {
-        board_uart_text("REMINDER CHECK_SOIL_AND_WATERING\r\n");
+        if (SOIL_INPUT_MODE == INPUT_ANALOG &&
+            readings[SENSOR_SOIL].value < SOIL_WET_RECOVERY) {
+            board_uart_text("REMINDER SOIL_TOO_WET_STOP_WATERING\r\n");
+        } else if (SOIL_INPUT_MODE == INPUT_ANALOG &&
+                   readings[SENSOR_SOIL].value >= SOIL_DRY_TRIGGER) {
+            board_uart_text("REMINDER SOIL_DRY_CHECK_WATERING\r\n");
+        } else {
+            board_uart_text("REMINDER SOIL_ALARM_RECOVERY_PENDING\r\n");
+        }
     }
     if (filters[SENSOR_LIGHT].state == STATE_ALARM) {
         board_uart_text("REMINDER CHECK_LIGHT_POSITION\r\n");
@@ -67,29 +94,21 @@ static void sample_and_report(void)
     board_uart_text("\r\n\r\n");
 }
 
-/* now 单位为 ms。指示优先级：报警常亮、故障快闪、未配置或未标定慢闪、其余熄灭。
- * 快闪每 250 ms 翻转，慢闪每 1000 ms 翻转；指示灯未配置时不会操作引脚。 */
+/* 故障与报警均每 250 ms 翻转 LED1，无报警时熄灭。
+ * 未配置或未标定只显示串口状态，避免误认为传感器报警。 */
 static void update_indicator(u32 now)
 {
     u8 index;
     u8 alarm;
     u8 fault;
-    u8 pending;
     alarm = 0;
     fault = board_uart_fault;
-    pending = 0;
     for (index = 0; index < SENSOR_COUNT; ++index) {
         alarm |= filters[index].state == STATE_ALARM;
         fault |= filters[index].state == STATE_FAULT;
-        pending |= filters[index].state == STATE_NOT_CONFIGURED ||
-                   filters[index].state == STATE_UNCALIBRATED;
     }
-    if (alarm) {
-        sensors_indicator(1);
-    } else if (fault) {
+    if (fault || alarm) {
         sensors_indicator((u8)((now / 250UL) & 1UL));
-    } else if (pending) {
-        sensors_indicator((u8)((now / 1000UL) & 1UL));
     } else {
         sensors_indicator(0);
     }

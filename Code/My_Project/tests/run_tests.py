@@ -33,6 +33,9 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
 
     base_config = (project / "app_config.h").read_text(encoding="utf-8")
     configured = {
+        "LIGHT_INPUT_MODE": "INPUT_DIGITAL",
+        "SOIL_AO_VALID_MIN": "100U",
+        "SOIL_AO_VALID_MAX": "1900U",
         "SOIL_ADC_CHANNEL": "0U",
         "SOIL_DRY_TRIGGER": "1500U",
         "SOIL_WET_RECOVERY": "1000U",
@@ -52,12 +55,20 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
         "INDICATOR_PIN": "0U",
         "INDICATOR_ACTIVE_LEVEL": "0U",
     }
-    for variant in range(5):
+    for variant in range(7):
         folder = root / str(variant)
         folder.mkdir()
         for name in ["board.h", "sensors.h", "sensors.c", "plant_logic.h", "plant_logic.c"]:
             shutil.copyfile(project / name, folder / name)
         values = dict(configured) if variant else {}
+        if variant == 0:
+            values.update(SOIL_ADC_CHANNEL="PIN_UNSET",
+                          LIGHT_DO_PORT="PIN_UNSET", LIGHT_DO_PIN="PIN_UNSET",
+                          LIGHT_ADC_CHANNEL="PIN_UNSET",
+                          ULTRASONIC_TRIG_PORT="PIN_UNSET", ULTRASONIC_TRIG_PIN="PIN_UNSET",
+                          ULTRASONIC_ECHO_PORT="PIN_UNSET", ULTRASONIC_ECHO_PIN="PIN_UNSET",
+                          ULTRASONIC_TRIGGER_US="0U", ULTRASONIC_MAX_DISTANCE_MM="0U",
+                          INDICATOR_PORT="PIN_UNSET", INDICATOR_PIN="PIN_UNSET")
         if variant == 2:
             values.update(LIGHT_DO_PORT="0U", LIGHT_DO_PIN="0U")
         if variant == 3:
@@ -67,7 +78,12 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
                 SOIL_INPUT_MODE="INPUT_DIGITAL", SOIL_DO_PORT="1U", SOIL_DO_PIN="5U",
                 SOIL_DO_DRY_LEVEL="1U", LIGHT_INPUT_MODE="INPUT_ANALOG",
                 LIGHT_ADC_CHANNEL="6U", LIGHT_DARK_TRIGGER="400U", LIGHT_BRIGHT_RECOVERY="700U",
+                LIGHT_AO_VALID_MIN="100U", LIGHT_AO_VALID_MAX="1900U",
             )
+        if variant == 5:
+            values.update(SOIL_AO_VALID_MIN="VALUE_UNSET", SOIL_AO_VALID_MAX="VALUE_UNSET")
+        if variant == 6:
+            values.update(SOIL_AO_VALID_MIN="1900U", SOIL_AO_VALID_MAX="100U")
         config = base_config
         for key, value in values.items():
             config, matches = re.subn(r"(?m)^#define " + key + r" .*$", "#define " + key + " " + value, config)
@@ -78,4 +94,4 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
             ["-DTEST_VARIANT=" + str(variant)],
         )
 
-print("PASS all 6 host test runs; hardware measurements remain unverified")
+print("PASS all 8 host test runs; hardware measurements remain unverified")

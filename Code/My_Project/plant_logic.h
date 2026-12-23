@@ -17,7 +17,7 @@ typedef unsigned long u32;
 #define PIN_UNSET 255U
 
 typedef enum {
-    /* 成功，数值有效。 */
+    /* ADC/GPIO 等采集完成；不代表模块在线，也不保证已标定。 */
     READ_OK,
     /* 必要接线或时序参数尚未填写。 */
     READ_NOT_CONFIGURED,
@@ -25,7 +25,7 @@ typedef enum {
     READ_CONFIG_ERROR,
     /* 等待超时。 */
     READ_TIMEOUT,
-    /* ADC 为负或距离超出量程。 */
+    /* ADC 为负、AO 超出标定有效区间或距离超出量程。 */
     READ_OUT_OF_RANGE,
     /* 触发前回波输入已高。 */
     READ_ECHO_HIGH

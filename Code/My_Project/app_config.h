@@ -33,8 +33,8 @@
 /* 土壤通道：按所选模式填写对应引脚和标定值。 */
 /* TR01 选择 AO 或 DO 对应模式。 */
 #define SOIL_INPUT_MODE INPUT_ANALOG
-/* AO 所接 ADC 通道，对应 P0.x，必须避开保留引脚。 */
-#define SOIL_ADC_CHANNEL PIN_UNSET
+/* 本轮土壤 AO 拟接 P0.0 / AIN0；接入前确认模块供电及 AO 电压兼容。 */
+#define SOIL_ADC_CHANNEL 0U
 /* DO 所接端口号，例如 P1.x 的端口号为 1；这里只说明编号。 */
 #define SOIL_DO_PORT PIN_UNSET
 /* DO 所接位号 x，必须与实际连接一致。 */
@@ -42,40 +42,47 @@
 /* 土壤偏干时实测的 DO 电平 0 或 1，未知时保留占位值。 */
 #define SOIL_DO_DRY_LEVEL PIN_UNSET
 /* AO 干燥触发阈值，使用实测 ADC 原始码，范围 0..2047。 */
-#define SOIL_DRY_TRIGGER VALUE_UNSET
-/* AO 湿润恢复阈值，须与触发值不同；两值大小关系决定提醒方向。 */
-#define SOIL_WET_RECOVERY VALUE_UNSET
+#define SOIL_DRY_TRIGGER 1800U
+/* 土壤双边判断下界：低于 500 过湿，500 至低于干燥上界为正常。 */
+#define SOIL_WET_RECOVERY 500U
+/* AO 有效范围需覆盖实测正常条件；未标定时禁止养护判断。
+ * 只检查范围不能证明模块在线，悬空值仍可能落入范围。 */
+#define SOIL_AO_VALID_MIN 0U
+#define SOIL_AO_VALID_MAX 1900U
 
-/* GM01 当前默认读取 DO，实际接口仍需核对。 */
-#define LIGHT_INPUT_MODE INPUT_DIGITAL
+/* GM01 本轮选择 AO 接 P0.4，用于读取明暗原始值；实际接线需对应。 */
+#define LIGHT_INPUT_MODE INPUT_ANALOG
 /* 光照 AO 所接 ADC 通道，DO 模式不使用此项。 */
-#define LIGHT_ADC_CHANNEL PIN_UNSET
-/* 光照 DO 所接端口号，AO 模式不使用此项。 */
-#define LIGHT_DO_PORT PIN_UNSET
+#define LIGHT_ADC_CHANNEL 4U
+/* 备用 DO 接法为 P2.0，当前 AO 模式不使用，也无需同时连接 DO。 */
+#define LIGHT_DO_PORT 2U
 /* 光照 DO 所接位号，与端口号共同确定 GPIO。 */
-#define LIGHT_DO_PIN PIN_UNSET
+#define LIGHT_DO_PIN 0U
 /* 遮光时实测的 DO 电平，不能直接假设一定低电平有效。 */
 #define LIGHT_DO_DARK_LEVEL PIN_UNSET
 /* AO 暗光触发阈值，单位为 ADC 码，不是 lux。 */
 #define LIGHT_DARK_TRIGGER VALUE_UNSET
 /* AO 亮光恢复阈值，应根据实测方向设定并与触发值留出回差。 */
 #define LIGHT_BRIGHT_RECOVERY VALUE_UNSET
+/* 光敏 AO 的实测有效范围，与明暗触发阈值分别标定。 */
+#define LIGHT_AO_VALID_MIN VALUE_UNSET
+#define LIGHT_AO_VALID_MAX VALUE_UNSET
 
 /* 储水通道：核对实际 CS01 资料后填写时序和量程。 */
-/* CS01 触发输出端口号，协议和接线确认前保留占位值。 */
-#define ULTRASONIC_TRIG_PORT PIN_UNSET
+/* 用户指定 CS01 Trig 接 P1.2，协议参数仍需按实际模块确认。 */
+#define ULTRASONIC_TRIG_PORT 1U
 /* CS01 触发位号，初始化成功后先输出低电平。 */
-#define ULTRASONIC_TRIG_PIN PIN_UNSET
-/* 回波输入端口号，接入前确认 Echo 电平适配 CC2530。 */
-#define ULTRASONIC_ECHO_PORT PIN_UNSET
+#define ULTRASONIC_TRIG_PIN 2U
+/* 用户指定 CS01 Echo 接 P1.3，接入前确认回波电平兼容。 */
+#define ULTRASONIC_ECHO_PORT 1U
 /* 回波输入位号，不能与 Trig 或其他通道共用。 */
-#define ULTRASONIC_ECHO_PIN PIN_UNSET
-/* 触发高电平宽度，单位 us；0 表示未确认，以实际模块资料为准。 */
-#define ULTRASONIC_TRIGGER_US 0U
-/* 有效测距下限，单位 mm，需要结合实物盲区确认。 */
-#define ULTRASONIC_MIN_DISTANCE_MM 0U
-/* 有效测距上限，单位 mm；0 表示未确认，须大于下限。 */
-#define ULTRASONIC_MAX_DISTANCE_MM 0U
+#define ULTRASONIC_ECHO_PIN 3U
+/* HC-SR04 触发脉宽 10 us，依据已核对的公开资料。 */
+#define ULTRASONIC_TRIGGER_US 10U
+/* HC-SR04 标称测距下限 20 mm，实际安装效果需验证。 */
+#define ULTRASONIC_MIN_DISTANCE_MM 20U
+/* HC-SR04 标称上限 4000 mm，不代表本组已验证的实际量程。 */
+#define ULTRASONIC_MAX_DISTANCE_MM 4000U
 /* 探头在水面上方时，距离增大表示水面下降，此值为缺水触发距离 mm。 */
 #define WATER_LOW_TRIGGER_MM VALUE_UNSET
 /* 补水恢复距离 mm，须小于缺水阈值，且两个阈值都在有效量程内。 */
@@ -83,10 +90,10 @@
 
 /* 可选指示灯：端口、位号和有效电平均需确认。 */
 /* 可选状态指示灯端口号，未确认时不驱动。 */
-#define INDICATOR_PORT PIN_UNSET
+#define INDICATOR_PORT 1U
 /* 可选指示灯位号，避开所有已占用引脚。 */
-#define INDICATOR_PIN PIN_UNSET
+#define INDICATOR_PIN 0U
 /* 指示灯点亮时的实际电平 0 或 1，由电路决定。 */
-#define INDICATOR_ACTIVE_LEVEL PIN_UNSET
+#define INDICATOR_ACTIVE_LEVEL 0U
 
 #endif

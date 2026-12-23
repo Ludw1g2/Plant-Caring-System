@@ -126,10 +126,40 @@ int main(void)
     sensors_sample(readings);
     assert(readings[SENSOR_SOIL].status == READ_TIMEOUT);
     analog_status = READ_OK;
-    analog_value = 900;
+    analog_value = 1200;
     echo_active = 0;
     sensors_sample(readings);
     assert(readings[SENSOR_SOIL].condition == CONDITION_CLEAR);
+    /* 有效范围边界允许采集，越界立即无效，不产生养护判断。 */
+    analog_value = SOIL_AO_VALID_MIN;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].status == READ_OK);
+    analog_value = SOIL_AO_VALID_MAX;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].status == READ_OK);
+    analog_value = SOIL_AO_VALID_MIN - 1;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].status == READ_OUT_OF_RANGE);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_UNCALIBRATED);
+    analog_value = SOIL_AO_VALID_MAX + 1;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].status == READ_OUT_OF_RANGE);
+    analog_value = 1200;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].status == READ_OK);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_CLEAR);
+    analog_value = SOIL_WET_RECOVERY - 1;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_ALARM);
+    analog_value = SOIL_WET_RECOVERY;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_CLEAR);
+    analog_value = SOIL_DRY_TRIGGER - 1;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_CLEAR);
+    analog_value = SOIL_DRY_TRIGGER;
+    sensors_sample(readings);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_ALARM);
 #elif TEST_VARIANT == 2
     assert(readings[SENSOR_LIGHT].status == READ_CONFIG_ERROR);
 #elif TEST_VARIANT == 3
@@ -138,6 +168,16 @@ int main(void)
     assert(readings[SENSOR_SOIL].condition == CONDITION_ALARM);
     assert(readings[SENSOR_LIGHT].status == READ_OK);
     assert(readings[SENSOR_LIGHT].condition == CONDITION_CLEAR);
+    analog_value = LIGHT_AO_VALID_MAX + 1;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OUT_OF_RANGE);
+    analog_value = 1600;
+#elif TEST_VARIANT == 5
+    /* 即使有养护阈值，未标定诊断范围也不能进入提醒判断。 */
+    assert(readings[SENSOR_SOIL].status == READ_OK);
+    assert(readings[SENSOR_SOIL].condition == CONDITION_UNCALIBRATED);
+#elif TEST_VARIANT == 6
+    assert(readings[SENSOR_SOIL].status == READ_CONFIG_ERROR);
 #endif
     echo_mode = 1;
     echo_active = 0;
