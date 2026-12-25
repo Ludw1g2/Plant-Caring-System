@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="iso-8859-1"?>
+
 <project>
   <fileVersion>2</fileVersion>
   <configuration>
@@ -109,7 +110,7 @@
         </option>
         <option>
           <name>DPTR Addresses</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CodeBankReg</name>
@@ -145,7 +146,7 @@
         </option>
         <option>
           <name>RTConfigPath</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>RTLibraryPath</name>
@@ -224,7 +225,7 @@
         </option>
         <option>
           <name>PDATA 16-31 register address</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>General Far22 Heap Size</name>
@@ -264,7 +265,7 @@
         </option>
         <option>
           <name>CCDefines</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -304,19 +305,19 @@
         </option>
         <option>
           <name>CCDiagSuppress</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCDiagRemark</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCDiagWarning</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCDiagError</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCObjPrefix</name>
@@ -353,7 +354,7 @@
         </option>
         <option>
           <name>CCObjModuleName</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCDebugInfo</name>
@@ -405,7 +406,7 @@
         </option>
         <option>
           <name>PreInclude</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCLibConfigHeader</name>
@@ -434,11 +435,11 @@
         </option>
         <option>
           <name>Compiler Extra Options Edit</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCIncludePath2</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CCStdIncCheck</name>
@@ -481,7 +482,7 @@
         </option>
         <option>
           <name>IccLang</name>
-          <state>0</state>
+          <state>2</state>
         </option>
         <option>
           <name>IccCDialect</name>
@@ -522,7 +523,7 @@
         </option>
         <option>
           <name>OutputFile</name>
-          <state />
+          <state>$FILE_BNAME$.r51</state>
         </option>
         <option>
           <name>ACaseSensitivity</name>
@@ -611,7 +612,7 @@
         </option>
         <option>
           <name>ADefines</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>AWarnEnable</name>
@@ -623,15 +624,15 @@
         </option>
         <option>
           <name>AWarnOne</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>AWarnRange1</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>AWarnRange2</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>Assembler Extra Options Check</name>
@@ -639,7 +640,7 @@
         </option>
         <option>
           <name>Assembler Extra Options Edit</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>AMaxErrOn</name>
@@ -655,7 +656,7 @@
         </option>
         <option>
           <name>Include directories</name>
-          <state />
+          <state></state>
         </option>
       </data>
     </settings>
@@ -663,21 +664,21 @@
       <name>CUSTOM</name>
       <archiveVersion>3</archiveVersion>
       <data>
-        <extensions />
-        <cmdline />
+        <extensions></extensions>
+        <cmdline></cmdline>
       </data>
     </settings>
     <settings>
       <name>BICOMP</name>
       <archiveVersion>0</archiveVersion>
-      <data />
+      <data/>
     </settings>
     <settings>
       <name>BUILDACTION</name>
       <archiveVersion>1</archiveVersion>
       <data>
-        <prebuild />
-        <postbuild />
+        <prebuild></prebuild>
+        <postbuild></postbuild>
       </data>
     </settings>
     <settings>
@@ -711,7 +712,7 @@
         </option>
         <option>
           <name>XDefines</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>AlwaysOutput</name>
@@ -763,7 +764,7 @@
         </option>
         <option>
           <name>XclFileSlave</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>XLink Dptr Switch mask</name>
@@ -837,15 +838,15 @@
         </option>
         <option>
           <name>SuppressDiags</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>TreatAsWarn</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>TreatAsErr</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>ModuleLocalSym</name>
@@ -929,19 +930,19 @@
         </option>
         <option>
           <name>RawBinaryFile</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>RawBinarySymbol</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>RawBinarySegment</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>RawBinaryAlign</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>XLinkMisraHandler</name>
@@ -985,7 +986,7 @@
         </option>
         <option>
           <name>Linker Extra Options Edit</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>CrcAlign</name>
@@ -1010,7 +1011,7 @@
         <debug>1</debug>
         <option>
           <name>XARInputs</name>
-          <state />
+          <state></state>
         </option>
         <option>
           <name>XAROverride</name>
@@ -1029,31 +1030,31 @@
     <settings>
       <name>BILINK</name>
       <archiveVersion>0</archiveVersion>
-      <data />
+      <data/>
     </settings>
   </configuration>
   <file>
-    <name>$PROJ_DIR$\main.c</name>
+    <name>$PROJ_DIR$\app_config.h</name>
   </file>
   <file>
     <name>$PROJ_DIR$\board.c</name>
   </file>
   <file>
-    <name>$PROJ_DIR$\sensors.c</name>
+    <name>$PROJ_DIR$\board.h</name>
+  </file>
+  <file>
+    <name>$PROJ_DIR$\main.c</name>
   </file>
   <file>
     <name>$PROJ_DIR$\plant_logic.c</name>
   </file>
   <file>
-    <name>$PROJ_DIR$\app_config.h</name>
+    <name>$PROJ_DIR$\plant_logic.h</name>
   </file>
   <file>
-    <name>$PROJ_DIR$\board.h</name>
+    <name>$PROJ_DIR$\sensors.c</name>
   </file>
   <file>
     <name>$PROJ_DIR$\sensors.h</name>
-  </file>
-  <file>
-    <name>$PROJ_DIR$\plant_logic.h</name>
   </file>
 </project>

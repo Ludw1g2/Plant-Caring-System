@@ -1,4 +1,5 @@
 // Pure browser-side demonstration logic. It never writes motor commands.
+import './light-level.js';
 export class ShadeController {
   constructor() { this.reset(); }
   reset() {
@@ -11,21 +12,19 @@ export class ShadeController {
     if (source !== this.source) { this.reset(); this.source = source; this.target = position; }
     const p = state.channels?.light;
     const live = state.mode === 'serial' || state.mode === 'demo';
+    const level=globalThis.getLightLevel(p);
     this.valid = Boolean(live && p && state.server_time - p.time <= 5 &&
-      p.read === 'OK' && Number.isFinite(p.value) && p.value >= 0 && p.value <= 2047);
+      (level.kind==='bright'||level.kind==='dark'));
     if (!this.valid) {
       this.target = position;
       this.count = 0; this.direction = ''; this.lastTime = null;
-      this.label = '光照无效 · 暂停动作'; this.reason = '保留当前位置，等待有效数据重新确认';
+      this.label = level.kind==='offline'?'光敏疑似离线 · 暂停动作':'光照无效 · 暂停动作';
+      this.reason = '保留当前位置，等待有效数据重新确认';
       return;
     }
     if (p.time === this.lastTime) return; // Count sensor samples, not browser polls.
     this.lastTime = p.time;
-    const direction = p.value < 200 ? 'open' : p.value > 1500 ? 'close' : 'hold';
-    if (direction === 'hold') {
-      this.count = 0; this.direction = ''; this.label = '光照居中 · 保持位置';
-      this.reason = '200～1500 之间不发起新的动作'; return;
-    }
+    const direction = level.kind==='bright'?'open':'close';
     if (direction !== this.direction) { this.count = 0; this.direction = direction; }
     this.count = Math.min(3, this.count + 1);
     if (this.count < 3) {

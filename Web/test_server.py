@@ -12,6 +12,10 @@ class ProtocolTests(unittest.TestCase):
         bridge.ingest("WATER_DISTANCE_MM value=NA read=TIMEOUT state=FAULT")
         self.assertIsNone(bridge.channels["water"]["value"])
         self.assertEqual(bridge.channels["water"]["state"], "FAULT")
+        bridge.ingest("LIGHT_RAW value=300 read=OFFLINE state=FAULT level_guard=TWO_BANDS input=ADC_BANDS")
+        self.assertEqual(bridge.channels["light"]["value"], 300)
+        self.assertEqual(bridge.channels["light"]["input"], "ADC_BANDS")
+        self.assertEqual(bridge.channels["light"]["read"], "OFFLINE")
 
     def test_firmware_recovery_state_is_preserved(self):
         bridge = Bridge()

@@ -178,6 +178,43 @@ int main(void)
     assert(readings[SENSOR_SOIL].condition == CONDITION_UNCALIBRATED);
 #elif TEST_VARIANT == 6
     assert(readings[SENSOR_SOIL].status == READ_CONFIG_ERROR);
+#elif TEST_VARIANT == 7
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
+    assert(readings[SENSOR_LIGHT].condition == CONDITION_CLEAR);
+    analog_value = 90;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
+    assert(readings[SENSOR_LIGHT].condition == CONDITION_ALARM);
+    analog_value = 130;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
+    analog_value = 89;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OFFLINE);
+    analog_value = 131;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OFFLINE);
+    analog_value = 300;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].value == 300);
+    assert(readings[SENSOR_LIGHT].status == READ_OFFLINE);
+    assert(readings[SENSOR_LIGHT].condition == CONDITION_UNCALIBRATED);
+    analog_value = 1599;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OFFLINE);
+    analog_value = 1600;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
+    assert(readings[SENSOR_LIGHT].condition == CONDITION_CLEAR);
+    analog_value = 1800;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
+    analog_value = 1801;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OFFLINE);
+    analog_value = 1600;
+    sensors_sample(readings);
+    assert(readings[SENSOR_LIGHT].status == READ_OK);
 #endif
     echo_mode = 1;
     echo_active = 0;

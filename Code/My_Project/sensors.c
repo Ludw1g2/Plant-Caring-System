@@ -80,6 +80,14 @@ static ReadStatus reserve_pin(u8 port, u8 pin)
 static ReadStatus input_init(const InputConfig *input)
 {
     ReadStatus status;
+    if (input->mode == INPUT_ANALOG_BANDS) {
+        if (LIGHT_BRIGHT_MIN > LIGHT_BRIGHT_MAX ||
+            LIGHT_DARK_MIN > LIGHT_DARK_MAX ||
+            LIGHT_BRIGHT_MAX >= LIGHT_DARK_MIN || LIGHT_DARK_MAX > 2047U) {
+            return READ_CONFIG_ERROR;
+        }
+        return reserve_pin(0, input->adc_channel);
+    }
     if (input->mode == INPUT_ANALOG) {
         /* 两项都未填时允许采集用于标定；只填一项或范围非法属于配置错误。 */
         if (input->valid_min != VALUE_UNSET || input->valid_max != VALUE_UNSET) {
@@ -177,6 +185,20 @@ static void input_read(const InputConfig *input, ReadStatus status,
     reading->value = 0;
     reading->condition = CONDITION_UNCALIBRATED;
     if (status != READ_OK) {
+        return;
+    }
+    if (input->mode == INPUT_ANALOG_BANDS) {
+        reading->status = board_adc_read(input->adc_channel, &reading->value);
+        if (reading->status != READ_OK) {
+            return;
+        }
+        if (reading->value >= LIGHT_BRIGHT_MIN && reading->value <= LIGHT_BRIGHT_MAX) {
+            reading->condition = CONDITION_ALARM; /* 亮光对应遮光需求。 */
+        } else if (reading->value >= LIGHT_DARK_MIN && reading->value <= LIGHT_DARK_MAX) {
+            reading->condition = CONDITION_CLEAR;
+        } else {
+            reading->status = READ_OFFLINE;
+        }
         return;
     }
     if (input->mode == INPUT_ANALOG) {

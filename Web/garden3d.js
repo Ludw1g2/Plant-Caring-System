@@ -252,7 +252,8 @@ if (renderer) {
     const brightness=fresh?THREE.MathUtils.clamp((1500-p.value)/1300,0,1):.35;
     sun.intensity+=(1.2+brightness*2.5-sun.intensity)*Math.min(1,dt*1.5);
     if(++frame%5===0){
-      $('shade-status').textContent=fresh?(moving?(controller.target?'正在展开…':'正在收回…'):controller.label):'光照无效 · 暂停动作';
+      $('shade-status').textContent=fresh?(moving?(controller.target?'正在展开…':'正在收回…'):controller.label):
+        controller.valid?'数据过期 · 暂停动作':controller.label;
       $('shade-position').textContent='展开 '+Math.round(extension*100)+'%';
       $('shade-progress').style.width=extension*100+'%';
       $('shade-indicator').classList.toggle('moving',moving);

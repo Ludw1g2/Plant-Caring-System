@@ -28,7 +28,9 @@ typedef enum {
     /* ADC 为负、AO 超出标定有效区间或距离超出量程。 */
     READ_OUT_OF_RANGE,
     /* 触发前回波输入已高。 */
-    READ_ECHO_HIGH
+    READ_ECHO_HIGH,
+    /* 光敏 ADC 电平不在已标定亮/暗区间，疑似离线或异常。 */
+    READ_OFFLINE
 } ReadStatus;
 
 typedef enum {
@@ -67,6 +69,7 @@ typedef struct {
     /* 连续恢复样本计数。 */
     u8 clear_count;
 } PlantFilter;
+
 
 /* 判断一次读数，不保存历史也不访问硬件。 */
 Condition plant_classify(u16 value, u16 trigger, u16 recovery);

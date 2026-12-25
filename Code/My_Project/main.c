@@ -12,7 +12,7 @@
 static PlantFilter filters[SENSOR_COUNT];
 /* 本轮采集结果，下标顺序固定为土壤、光照和储水。 */
 static SensorReading readings[SENSOR_COUNT];
-/* 光照提醒手动开关，上电关闭；串口 d 开启，n 关闭。 */
+/* 光照判断默认开启；串口 d 开启、n 暂停，采集异常始终报告。 */
 static u8 light_monitor_enabled;
 
 /* 输出原始值 value、读取状态 read 和经过确认的最终状态 state。
@@ -21,7 +21,7 @@ static void print_reading(const char *name, u8 index)
 {
     board_uart_text(name);
     board_uart_text(" value=");
-    if (readings[index].status == READ_OK) {
+    if (readings[index].status == READ_OK || readings[index].status == READ_OFFLINE) {
         board_uart_number(readings[index].value);
     } else {
         board_uart_text("NA");
@@ -29,7 +29,18 @@ static void print_reading(const char *name, u8 index)
     board_uart_text(" read=");
     board_uart_text(plant_read_status_name(readings[index].status));
     board_uart_text(" state=");
-    board_uart_text(plant_state_name(filters[index].state));
+    if (index == SENSOR_LIGHT && LIGHT_INPUT_MODE == INPUT_ANALOG_BANDS &&
+        filters[index].state == STATE_ALARM) {
+        board_uart_text("BRIGHT");
+    } else if (index == SENSOR_LIGHT && LIGHT_INPUT_MODE == INPUT_ANALOG_BANDS &&
+               filters[index].state == STATE_NORMAL) {
+        board_uart_text("DARK");
+    } else {
+        board_uart_text(plant_state_name(filters[index].state));
+    }
+    if (index == SENSOR_LIGHT && LIGHT_INPUT_MODE == INPUT_ANALOG_BANDS) {
+        board_uart_text(" level_guard=TWO_BANDS input=ADC_BANDS");
+    }
     /* 采集成功与模块在线是不同概念。明确提示 AO 仅有范围检查能力。 */
     if ((index == SENSOR_SOIL && SOIL_INPUT_MODE == INPUT_ANALOG) ||
         (index == SENSOR_LIGHT && LIGHT_INPUT_MODE == INPUT_ANALOG)) {
@@ -85,7 +96,7 @@ static void sample_and_report(void)
         }
     }
     if (filters[SENSOR_LIGHT].state == STATE_ALARM) {
-        board_uart_text("REMINDER CHECK_LIGHT_POSITION\r\n");
+        board_uart_text("REMINDER LIGHT_BRIGHT_SHADE_RECOMMENDED\r\n");
     }
     if (filters[SENSOR_WATER].state == STATE_ALARM) {
         if (readings[SENSOR_WATER].value < WATER_NORMAL_MIN_MM) {
@@ -136,7 +147,7 @@ void main(void)
     for (index = 0; index < SENSOR_COUNT; ++index) {
         plant_filter_reset(&filters[index]);
     }
-    light_monitor_enabled = 0;
+    light_monitor_enabled = 1; /* 默认启用光敏亮暗及离线诊断。 */
     board_uart_text("PLANT_REMINDER " APP_VERSION "\r\n");
     board_uart_text("UART0 115200 8N1; d=light monitor on; n=light monitor off\r\n");
     board_uart_text("INDICATOR_SETUP=");

@@ -2,8 +2,8 @@ const $ = (id) => document.getElementById(id);
 let state = { mode: 'offline', channels: {}, history: {}, logs: [], events: [] };
 let chartKey = 'soil', busy = false, lastError = '', noticeTimer;
 const names = {soil:'土壤', light:'光照', water:'超声波'};
-const stateNames = {NORMAL:'状态正常', ALARM:'养护提醒', FAULT:'采集故障', UNCALIBRATED:'尚未标定', MONITOR_OFF:'仅观察', WAITING:'确认中', NOT_CONFIGURED:'未配置'};
-const readNames = {TIMEOUT:'采集超时', OUT_OF_RANGE:'读数越界', ECHO_HIGH:'回波持续高电平', CONFIG_ERROR:'配置错误', NOT_CONFIGURED:'未配置'};
+const stateNames = {NORMAL:'状态正常', BRIGHT:'亮光', DARK:'暗光', ALARM:'养护提醒', FAULT:'采集故障', UNCALIBRATED:'尚未标定', MONITOR_OFF:'原始值监测', WAITING:'确认中', NOT_CONFIGURED:'未配置'};
+const readNames = {OFFLINE:'疑似离线', TIMEOUT:'采集超时', OUT_OF_RANGE:'读数越界', ECHO_HIGH:'回波持续高电平', CONFIG_ERROR:'配置错误', NOT_CONFIGURED:'未配置'};
 const timeText = (t) => new Date(t*1000).toLocaleTimeString('zh-CN', {hour12:false});
 const isLive = () => state.mode === 'serial' || state.mode === 'demo';
 const stale = (p) => !p || !isLive() || state.server_time - p.time > 5;
@@ -82,18 +82,31 @@ function updateCard(key) {
     } else if(old&&p) text='等待新数据，当前不显示为正常状态';
     $('soil-description').textContent=text;
   } else if(key==='light'){
-    $('light-fill').style.width=valid&&!old?Math.min(100,p.value/2047*100)+'%':'0%';
-    $('light-description').textContent=old?'原始码 <200 为亮，>1500 为暗 · 不换算照度':!valid?(readNames[p.read]||p.read):
-      p.value<200?'亮光 · 网页遮光装置连续确认后展开':p.value>1500?'暗光 · 网页遮光装置连续确认后收回':'200～1500 · 网页遮光装置保持原位置';
+    const level=getLightLevel(p), digital=p?.input==='DO_GPIO';
+    if(!old){
+      const offline=level.kind==='offline'||level.kind==='invalid';
+      pill.textContent=offline?(level.kind==='offline'?'疑似离线':'采集异常'):level.label;
+      pill.className='state-pill '+(offline?'bad':'good');
+      card.classList.toggle('fault',offline);
+      card.classList.remove('alert');
+      if(p?.value!==null && Number.isFinite(p?.value))$('light-value').textContent=p.value;
+    }
+    $('light-fill').style.width=valid&&!old&&(level.kind==='bright'||level.kind==='dark')?
+      (digital?(p.value?100:0):Math.min(100,p.value/2047*100))+'%':'0%';
+    $('light-description').textContent=old?'等待新的光敏数据':level.kind==='offline'?
+      '电平不在已设置亮暗区间，暂停遮光动作并检查接线':level.kind==='invalid'?
+      '光敏采集异常，暂停遮光动作':digital?
+      level.label+' · DO 数字电平，不能可靠区分断线与暗光':
+      level.label+' · 亮 90–130，暗 1600–1800，其他值按疑似离线处理';
   } else {
     const marker=$('water-marker');marker.style.display=valid&&!old?'block':'none';marker.style.left=Math.min(100,(p?.value||0)/600*100)+'%';
     $('led2').classList.toggle('blink',!old&&['ALARM','FAULT'].includes(p?.state));
-    let text='正常窗口 100–300mm · 探头到目标的距离';
+    let text='正常窗口 90–250mm · 探头到目标的距离';
     if(p&&!old){
       if(!valid) text=(readNames[p.read]||p.read)+' · 无效距离不作正常判断';
-      else if(p.state==='ALARM'&&p.value>=100&&p.value<=300) text='距离已恢复 · 等待连续 3 次确认';
-      else if(p.value<100) text='距离过近 · 小于 100mm，检查目标位置';
-      else if(p.value>300) text='距离过远 · 大于 300mm，检查水面或目标';
+      else if(p.state==='ALARM'&&p.value>=90&&p.value<=250) text='距离已恢复 · 等待连续 3 次确认';
+      else if(p.value<90) text='距离过近 · 小于 90mm，检查目标位置';
+      else if(p.value>250) text='距离过远 · 大于 250mm，检查水面或目标';
     } else if(old&&p) text='等待新数据，当前距离已过期';
     $('water-description').textContent=text;
   }
@@ -139,7 +152,8 @@ function render() {
   $('demo-controls').hidden=mode!=='demo';
   document.querySelectorAll('[data-scenario]').forEach(b=>b.classList.toggle('chosen',b.dataset.scenario===state.scenario));
   const anyStale=['soil','light','water'].some(k=>stale(state.channels[k]));
-  const alarms=Object.entries(state.channels).filter(([,p])=>!stale(p)&&['ALARM','FAULT'].includes(p.state));
+  const alarms=Object.entries(state.channels).filter(([k,p])=>!stale(p)&&
+    (['ALARM','FAULT'].includes(p.state)||(k==='light'&&['offline','invalid'].includes(getLightLevel(p).kind))));
   $('garden-status').textContent=!live?'等待连接':anyStale?'等待新数据':alarms.length?'需要照看':'正在观察';
   $('hero-led').classList.toggle('blink',alarms.length>0);
   $('hero-note').textContent=!live?'等待开发板数据':anyStale?'数据暂未更新':alarms.length?alarms.map(([k])=>names[k]).join('、')+'需要关注':'采集正常 · 正在观察';
@@ -170,7 +184,7 @@ function render() {
       reading.state==='FAULT'?'采集故障':reading.state==='ALARM'?'报警 · 闪烁':'等待确认';
     if(!unavailable&&reading.state==='ALARM'&&reading.read==='OK') {
       if(key==='soil')label=reading.value<400?'过湿报警':reading.value>=1800?'偏干报警':'恢复确认中';
-      else label=reading.value<100?'距离过近':reading.value>300?'距离过远':'恢复确认中';
+      else label=reading.value<90?'距离过近':reading.value>250?'距离过远':'恢复确认中';
     }
     $('scene-alarm-'+key+'-text').textContent=label;
     panel.setAttribute('aria-label',(key==='soil'?'土壤 LED1，':'距离 LED2，')+label);
@@ -209,7 +223,7 @@ function drawChart() {
   for(let i=0;i<4;i++){const value=max*i/3,py=y(value);ctx.setLineDash([3,5]);ctx.strokeStyle='#eaeee1';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.fillText(Math.round(value),0,py+3);}
   if(chartKey==='water'||chartKey==='soil'){
     ctx.setLineDash([]);ctx.fillStyle=chartKey==='water'?'#96bdc213':'#a7c58513';
-    const min=chartKey==='water'?100:400,maxNormal=chartKey==='water'?300:1800;
+    const min=chartKey==='water'?90:400,maxNormal=chartKey==='water'?250:1800;
     ctx.fillRect(left,y(maxNormal),w-left-right,y(min)-y(maxNormal));
   }
   const color=chartKey==='soil'?'#87a45c':chartKey==='light'?'#d7b36a':'#78a4b0';

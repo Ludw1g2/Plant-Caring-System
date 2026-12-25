@@ -48,8 +48,10 @@ class Bridge:
                 name, raw, read, state, guard = found.groups()
                 key = KEYS[name]
                 previous = self.channels.get(key)
+                input_match = re.search(r"\binput=(\w+)", line)
                 point = {"time": now, "value": None if raw == "NA" else int(raw),
                          "read": read, "state": state, "guard": guard}
+                point["input"] = input_match.group(1) if input_match else None
                 if not previous or (previous["state"], previous["read"]) != (state, read):
                     self.events.appendleft({"time": now, "channel": key, "state": state, "read": read})
                 self.channels[key] = point
@@ -139,27 +141,28 @@ class Bridge:
             with self.lock:
                 scenario = self.scenario
             soil = round(900 + math.sin(index / 3) * 90)
-            light = round(600 + math.sin(index / 5) * 300)
+            light = 1680 + index % 25
             distance = round(200 + math.sin(index / 4) * 18)
             if scenario == "wet":
                 soil = 280 + index % 20
             elif scenario == "dry":
                 soil = 1840 + index % 30
             elif scenario == "water":
-                distance = 340 + index % 15
+                distance = 540 + index % 15
             elif scenario == "fault":
                 distance = None
             elif scenario == "sunny":
-                light = 130 + index % 20
+                light = 100 + index % 20
             elif scenario == "dark":
                 light = 1650 + index % 25
             state = "ALARM" if soil < 400 or soil >= 1800 else "NORMAL"
             self.ingest(f"SOIL_RAW value={soil} read=OK state={state} ao_guard=RANGE_CHECK_ONLY")
-            self.ingest(f"LIGHT_RAW value={light} read=OK state=MONITOR_OFF ao_guard=UNCALIBRATED")
+            light_state = "BRIGHT" if 90 <= light <= 130 else "DARK"
+            self.ingest(f"LIGHT_RAW value={light} read=OK state={light_state} input=ADC_BANDS")
             if distance is None:
                 self.ingest("WATER_DISTANCE_MM value=NA read=TIMEOUT state=FAULT")
             else:
-                state = "NORMAL" if 100 <= distance <= 300 else "ALARM"
+                state = "NORMAL" if 90 <= distance <= 250 else "ALARM"
                 self.ingest(f"WATER_DISTANCE_MM value={distance} read=OK state={state}")
             self.ingest("UART_FAULT_LATCH=0")
             index += 1
@@ -203,7 +206,7 @@ class Handler(SimpleHTTPRequestHandler):
         files = {"/": "index.html", "/index.html": "index.html",
                  "/style.css": "style.css", "/app.js": "app.js",
                  "/garden3d.js": "garden3d.js",
-                 "/shade-logic.js": "shade-logic.js",
+                 "/shade-logic.js": "shade-logic.js", "/light-level.js": "light-level.js",
                  "/vendor/three.module.js": "vendor/three.module.js",
                  "/vendor/three.core.js": "vendor/three.core.js"}
         if path not in files:

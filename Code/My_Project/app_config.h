@@ -15,6 +15,8 @@
 #define INPUT_ANALOG 1U
 /* DO 数字输入模式。 */
 #define INPUT_DIGITAL 2U
+/* 保留 ADC 原始采样，检查两个已标定的有效编码区间。 */
+#define INPUT_ANALOG_BANDS 3U
 
 /* 软件默认值，不是实物测量结果。 */
 /* 上一轮报告完成后等待的时间，单位 ms。 */
@@ -50,11 +52,11 @@
 #define SOIL_AO_VALID_MIN 0U
 #define SOIL_AO_VALID_MAX 1900U
 
-/* GM01 本轮选择 AO 接 P0.4，用于读取明暗原始值；实际接线需对应。 */
-#define LIGHT_INPUT_MODE INPUT_ANALOG
+/* 光敏保留 P0.4 ADC 采样作范围诊断；DO 物理线仍可接 P2.0。 */
+#define LIGHT_INPUT_MODE INPUT_ANALOG_BANDS
 /* 光照 AO 所接 ADC 通道，DO 模式不使用此项。 */
 #define LIGHT_ADC_CHANNEL 4U
-/* 备用 DO 接法为 P2.0，当前 AO 模式不使用，也无需同时连接 DO。 */
+/* DO 物理连接保留 P2.0，本模式不靠此 GPIO 判断离线。 */
 #define LIGHT_DO_PORT 2U
 /* 光照 DO 所接位号，与端口号共同确定 GPIO。 */
 #define LIGHT_DO_PIN 0U
@@ -67,6 +69,11 @@
 /* 光敏 AO 的实测有效范围，与明暗触发阈值分别标定。 */
 #define LIGHT_AO_VALID_MIN VALUE_UNSET
 #define LIGHT_AO_VALID_MAX VALUE_UNSET
+/* 区间包含端点；其他编码只代表疑似离线/电平异常，不能证明物理断线。 */
+#define LIGHT_BRIGHT_MIN 90U
+#define LIGHT_BRIGHT_MAX 130U
+#define LIGHT_DARK_MIN 1600U
+#define LIGHT_DARK_MAX 1800U
 
 /* 储水通道：核对实际 CS01 资料后填写时序和量程。 */
 /* 用户指定 CS01 Trig 接 P1.2，协议参数仍需按实际模块确认。 */
@@ -88,8 +95,8 @@
 /* 补水恢复距离 mm，须小于缺水阈值，且两个阈值都在有效量程内。 */
 #define WATER_OK_RECOVERY_MM VALUE_UNSET
 /* 用户指定的正常测距窗口，包含两个端点；不是模块硬件量程。 */
-#define WATER_NORMAL_MIN_MM 100U
-#define WATER_NORMAL_MAX_MM 300U
+#define WATER_NORMAL_MIN_MM 90U
+#define WATER_NORMAL_MAX_MM 250U
 
 /* 可选指示灯：端口、位号和有效电平均需确认。 */
 /* 可选状态指示灯端口号，未确认时不驱动。 */

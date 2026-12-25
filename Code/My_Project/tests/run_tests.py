@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
         "INDICATOR_PIN": "0U",
         "INDICATOR_ACTIVE_LEVEL": "0U",
     }
-    for variant in range(7):
+    for variant in range(8):
         folder = root / str(variant)
         folder.mkdir()
         for name in ["board.h", "sensors.h", "sensors.c", "plant_logic.h", "plant_logic.c"]:
@@ -85,6 +85,8 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
             values.update(SOIL_AO_VALID_MIN="VALUE_UNSET", SOIL_AO_VALID_MAX="VALUE_UNSET")
         if variant == 6:
             values.update(SOIL_AO_VALID_MIN="1900U", SOIL_AO_VALID_MAX="100U")
+        if variant == 7:
+            values.update(LIGHT_INPUT_MODE="INPUT_ANALOG_BANDS", LIGHT_ADC_CHANNEL="4U")
         config = base_config
         for key, value in values.items():
             config, matches = re.subn(r"(?m)^#define " + key + r" .*$", "#define " + key + " " + value, config)
@@ -95,4 +97,4 @@ with tempfile.TemporaryDirectory(prefix="plant_tests_") as temporary:
             ["-DTEST_VARIANT=" + str(variant)],
         )
 
-print("PASS all 8 host test runs; hardware measurements remain unverified")
+print("PASS all 9 host test runs; hardware measurements remain unverified")

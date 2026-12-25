@@ -113,8 +113,8 @@
       <div class="shade-panel">
         <div class="shade-head"><span><i id="shade-indicator"></i>光敏联动遮光装置</span><strong id="shade-status">等待有效光照数据</strong></div>
         <div class="shade-progress"><span id="shade-progress"></span></div>
-        <div class="shade-meta"><span>亮 &lt;200 展开 · 暗 &gt;1500 收回</span><span id="shade-position">展开 0%</span></div>
-        <p id="shade-detail">连续 3 次确认，中间范围保持位置。网页机构演示，未连接真实电机。</p>
+        <div class="shade-meta"><span>亮 90–130 展开 · 暗 1600–1800 收回</span><span id="shade-position">展开 0%</span></div>
+        <p id="shade-detail">其他编码按疑似离线处理并暂停动作。网页演示，未连接真实电机。</p>
       </div>
       <div class="garden-bottom"><span><i></i> CC2530 · 本地采集</span><span>三类感知，一起照看</span></div>
     </article>
@@ -127,17 +127,17 @@
         <p class="sensor-description" id="soil-description">等待采集 · 原始码不等于含水率</p>
       </article>
       <article class="sensor-card light-card" id="light-card">
-        <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-sun"/></svg></span><div><h3>环境光照</h3><span>GM01 · AO / P0.4</span></div></div><span class="state-pill" id="light-state">等待数据</span></div>
+        <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-sun"/></svg></span><div><h3>环境光照</h3><span>GM01 · ADC / P0.4，DO 保留 P2.0</span></div></div><span class="state-pill" id="light-state">等待数据</span></div>
         <div class="sensor-reading"><strong id="light-value">—</strong><span>ADC 原始码</span><span class="light-orbit">☀</span></div>
         <div class="light-track"><span id="light-fill"></span></div>
-        <div class="light-labels"><span>观察遮挡与照亮时的读数变化</span><span>0–2047</span></div>
-        <p class="sensor-description" id="light-description">原始码 &lt;200 为亮，&gt;1500 为暗 · 不换算照度</p>
+        <div class="light-labels"><span>有效区间为 90–130、1600–1800</span><span>ADC 原始码</span></div>
+        <p class="sensor-description" id="light-description">其他编码按疑似离线处理 · 不换算照度</p>
       </article>
       <article class="sensor-card water-card" id="water-card">
         <div class="sensor-head"><div class="sensor-title"><span class="sensor-icon"><svg><use href="#i-wave"/></svg></span><div><h3>水面距离</h3><span>HC-SR04 · Trig P1.2 / Echo P1.3</span></div></div><span class="state-pill" id="water-state">等待数据</span></div>
         <div class="sensor-reading"><strong id="water-value">—</strong><span>mm</span><span class="led-label"><i id="led2" class="led-dot"></i>LED 2</span></div>
-        <div class="distance-track"><div class="normal-zone"></div><span id="water-marker" class="meter-marker"></span><span class="distance-bound left">100</span><span class="distance-bound right">300</span></div>
-        <p class="sensor-description" id="water-description">正常窗口 100–300mm · 测量探头到目标的距离</p>
+        <div class="distance-track"><div class="normal-zone"></div><span id="water-marker" class="meter-marker"></span><span class="distance-bound left">90</span><span class="distance-bound right">250</span></div>
+        <p class="sensor-description" id="water-description">正常窗口 90–250mm · 测量探头到目标的距离</p>
       </article>
     </div>
   </section>
@@ -155,6 +155,7 @@
   <footer><span><svg><use href="#i-leaf"/></svg>青芽 · 用数据照看每一片绿意</span><span id="data-health">尚未开始采集</span><span>CC2530 / 第一组</span></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
+<script src="/light-level.js"></script>
 <script src="/app.js"></script>
 <script type="module" src="/garden3d.js"></script>
 </body></html>

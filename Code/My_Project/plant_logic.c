@@ -117,6 +117,7 @@ const char *plant_read_status_name(ReadStatus status)
     case READ_TIMEOUT: return "TIMEOUT";
     case READ_OUT_OF_RANGE: return "OUT_OF_RANGE";
     case READ_ECHO_HIGH: return "ECHO_HIGH";
+    case READ_OFFLINE: return "OFFLINE";
     default: return "UNKNOWN";
     }
 }
